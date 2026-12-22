@@ -188,12 +188,12 @@ const pile = vec(33, -44, 0)
 const wireHeight = (x, y) => (26 * (x * x + y * y)) / (81 * 81)
 function gatherSeats(pieces) {
   const phase = ran(0, TAU)
+  const inner = 2
+  const outer = pieces.length - inner
   const seats = pieces.map((q, i) => {
-    const a =
-      phase +
-      (i < 3 ? (i * TAU) / 3 : ((i - 3 + 0.49) * TAU) / 9) +
-      ran(-0.026, 0.026)
-    const r = (i < 3 ? 20 : 54) + ran(-0.8, 0.8)
+    const turn = i < inner ? i / inner : (i - inner + 0.5) / outer
+    const a = phase + turn * TAU + ran(-0.04, 0.04)
+    const r = (i < inner ? 18.5 : 51.5) + ran(-1, 1)
     return vec(r * Math.cos(a), r * Math.sin(a))
   })
   function travel(q, seat) {
@@ -593,7 +593,7 @@ function stall(g) {
 export function cart({ g, hint, emit, reset }) {
   const { topBox, powder, stage, blade, sieve, dough, tip, crank } = stall(g),
     tray = foamBox(g)
-  const pieces = Array.from({ length: 12 }, (_, i) => {
+  const pieces = Array.from({ length: 8 }, (_, i) => {
     const a = group(g),
       m = rough(0xede4ce, 0.17, 0.63)
     const ball = box(a, 25, 21, 19, 6.3, m)
@@ -657,8 +657,8 @@ export function cart({ g, hint, emit, reset }) {
       v: vec(),
       shadow: shade(stage, 0, 0, 41, 35, 42, 0.74),
       land: vec(
-        98 - (i % 4) * 39 - (i < 4 ? 15 : i < 8 ? 5 : 0) + ran(-4, 4),
-        -25 - Math.floor(i / 4) * 35 + ran(-4, 4),
+        (i < 4 ? 83 : 97) - (i % 4) * 39 + ran(-4, 4),
+        -26 - Math.floor(i / 4) * 43 + ran(-5, 5),
         54,
       ),
       bowl: null,
@@ -696,7 +696,7 @@ export function cart({ g, hint, emit, reset }) {
   function guide() {
     hint(
       [
-        '01 切糍粑  ·  ' + n + '/12|点刮刀，向下切一粒',
+        `01 切糍粑  ·  ${n}/${pieces.length}|点刮刀，向下切一粒`,
         '02 拌粉  ·  ' + Math.floor(stir * 100) + '%|划动刮刀，滚上花生粉',
         !lifting
           ? '03 捞起|点左下角的漏勺'
@@ -731,10 +731,11 @@ export function cart({ g, hint, emit, reset }) {
         const was = cut
         cut = cl(cut + dt / strokeTime)
         if (was < severAt && cut >= severAt) chop()
-        if (was < 0.73 && cut >= 0.73 && n < 12) fx('stretch', 0.31, 0.84)
+        if (was < 0.73 && cut >= 0.73 && n < pieces.length)
+          fx('stretch', 0.31, 0.84)
       }
       chopPose(blade, cut)
-      const refill = n < 12 ? smooth((cut - 0.73) / 0.27) : 0
+      const refill = n < pieces.length ? smooth((cut - 0.73) / 0.27) : 0
       len = cut < severAt ? loadLength : mix(stubLength, loadLength, refill)
       dough.scale.y = len
       tip.scale.y = (0.24 + 0.26 * smooth((len - stubLength) / 18)) / len
@@ -743,7 +744,7 @@ export function cart({ g, hint, emit, reset }) {
         45 - (Math.cos(pitch) * len) / 2,
         125 - (Math.sin(pitch) * len) / 2,
       )
-      spin += dt * (cut > 0.67 && n < 12 ? 8 : 0.9)
+      spin += dt * (cut > 0.67 && n < pieces.length ? 8 : 0.9)
       crank.rotation.z = spin
       if (cut === 1) {
         moving = false

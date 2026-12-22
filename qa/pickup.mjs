@@ -37,7 +37,7 @@ try {
       [n, dt],
     )
   let s = await advance()
-  for (let i = 0; i < 12; i++) await tap(...s.blade)
+  for (let i = 0; i < 8; i++) await tap(...s.blade)
   s = await advance(100)
   assert.equal(s.phase, 1)
   for (let i = 0; i < 7; i++) {
@@ -66,7 +66,7 @@ try {
         clip: { x: 0, y: 128, width: 393, height: 493 },
       })
     if (s.delay < 0.54) assert.equal(s.caught, 0)
-    if (s.delay > 0.73) assert.equal(s.caught, 12)
+    if (s.delay > 0.73) assert.equal(s.caught, 8)
   }
   assert.equal(s.delay, 1)
 } finally {

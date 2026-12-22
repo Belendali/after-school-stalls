@@ -56,7 +56,7 @@ try {
     }
     tick(0)
     const [x, y] = game.state().blade
-    for (let j = 0; j < 12; j++) {
+    for (let j = 0; j < 8; j++) {
       let p = { x, y, d: 0, path: 0 }
       game.down(p)
       if (!j) for (let k = 0; k < 30; k++) tick(1 / 60)
@@ -130,7 +130,7 @@ try {
       if (
         state.caught < caught ||
         (state.delay < 0.535 && state.caught) ||
-        (state.delay > 0.74 && state.caught !== 12)
+        (state.delay > 0.74 && state.caught !== 8)
       )
         throw Error('Unexpected lift: ' + JSON.stringify(state))
       caught = state.caught
@@ -150,8 +150,8 @@ try {
     }
   })
   console.log('Blade clearance', result)
-  assert(result.rimGap > 0 && result.caught === 12)
-  assert(result.phase === 2 && result.n === 12 && result.cutGap > 10)
+  assert(result.rimGap > 0 && result.caught === 8)
+  assert(result.phase === 2 && result.n === 8 && result.cutGap > 10)
 } finally {
   await browser.close()
 }

@@ -91,6 +91,7 @@ try {
     await p.waitForFunction((k) => qa.i === k, n - 1, { timeout: 4500 })
   }
   await shot('cut')
+  assert.match(await p.innerText('#hint'), /0\/8/)
   const blade = (await state()).blade
   await tap(64, 82)
   await tap(64, 35)
@@ -102,13 +103,16 @@ try {
   await check((v) => v.len === 22, 'one cut and refill')
   await tap(...(await state()).grip)
   await p.waitForFunction(() => qa.state().n === 2 && !qa.state().moving)
-  for (let i = 2; i < 12; i++) await tap(...blade)
+  for (let i = 2; i < 7; i++) await tap(...blade)
+  await p.waitForFunction(() => qa.state().n === 7 && !qa.state().moving)
+  assert.match(await p.innerText('#hint'), /7\/8/)
+  await tap(...blade)
   await p.waitForFunction(() => qa.state().phase === 1, undefined, {
     timeout: 14000,
   })
   await wait(420)
   await check(
-    (v) => v.phase === 1 && v.n === 12 && v.stir === 0,
+    (v) => v.phase === 1 && v.n === 8 && v.stir === 0,
     'wait for mixing',
   )
   await shot('mix')
@@ -155,7 +159,10 @@ try {
         Math.abs(y) + r <= 74.01 &&
         Math.abs(z) < 0.02,
     )
-  await check(seated, 'settled into powder')
+  await check(
+    (v) => v.seats.length === 8 && seated(v),
+    'all eight settled into powder',
+  )
   const initial = (await state()).centers
   await tap(0, 180)
   await check((v) => v.hand === -1 && v.shakes === 1, 'empty tap shakes tray')
@@ -168,7 +175,7 @@ try {
       ),
     'pieces slide within rim',
   )
-  for (let group = 0; group < 3; group++) {
+  for (let group = 0; group < 2; group++) {
     for (let j = 0; j < 4; j++) {
       const i = group * 4 + j
       await tap(...(await state()).centers[i])
@@ -198,7 +205,7 @@ try {
       timeout: 5000,
     })
   }
-  await check((v) => v.bites === 12 && v.phase === 5, 'empty foam box')
+  await check((v) => v.bites === 8 && v.phase === 5, 'empty foam box')
   await shot('finishedBox')
   await swipe(2)
   await shot('sugar')
