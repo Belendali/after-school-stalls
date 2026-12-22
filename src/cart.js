@@ -86,6 +86,9 @@ function onBlade(blade, p) {
   )
 }
 
+const stackedScale = 0.32,
+  pickupScale = 0.36,
+  servingScale = 0.97
 function foamBox(g, empty = false) {
   const white = rough(0xe7ddcc, 0.85, 0.77)
   const tray = group(g),
@@ -519,7 +522,7 @@ function stall(g) {
   for (let i = 0; i < 5; i++) {
     const wrap = foamBox(stage, true)
     wrap.position.set(-79, 177, 69 + 7 * i)
-    wrap.scale.setScalar(0.32)
+    wrap.scale.setScalar(stackedScale)
     if (i === 4) topBox = wrap
     wrap.rotation.z = 0.017 * i - 0.15
   }
@@ -681,6 +684,7 @@ export function cart({ g, hint, emit, reset }) {
     spin = 0,
     stir = 0,
     shake = 0,
+    offer = 0,
     origin = null,
     scoop = null,
     pour = 0,
@@ -854,7 +858,7 @@ export function cart({ g, hint, emit, reset }) {
         shakeBy(shift > 0 ? -106 : 106)
       else if (phase === 3 && !origin && p.path < 25) {
         const at = world(topBox)
-        if (Math.abs(p.x - at.x) > 82 || Math.abs(p.y - at.y) > 78) return
+        if (Math.abs(p.x - at.x) > 88 || Math.abs(p.y - at.y) > 81) return
         origin = g.worldToLocal(at)
         topBox.visible = false
         g.attach(sieve)
@@ -902,8 +906,17 @@ export function cart({ g, hint, emit, reset }) {
       }
       const fill = smooth(pour),
         boxIn = smooth(serve)
-      if (!origin)
-        topBox.position.z = 97 + (phase === 3 ? 5 + 4 * Math.sin(t * 5) : 0)
+      if (phase === 3 && !origin) {
+        // Ease just the top tray clear of the pot while waiting for a tap.
+        offer = cl(offer + dt * 4)
+        const ready = smooth(offer)
+        topBox.scale.setScalar(mix(stackedScale, pickupScale, ready))
+        topBox.position.set(
+          -79 - 7 * ready,
+          177 + 3 * ready,
+          97 + ready * (10 + 3 * Math.sin(t * 5)),
+        )
+      }
       stage.position.set(410 * boxIn, -53 - 91 * boxIn, 0)
       stage.visible = serve < 1
       tray.userData.dust.visible = pour > 0.26
@@ -913,11 +926,11 @@ export function cart({ g, hint, emit, reset }) {
       const toss = phase === 2 ? Math.abs(shift) * 0.14 : 0
       tray.visible = !!origin
       if (origin) {
-        tray.scale.setScalar(0.41 + 0.5 * boxIn)
+        tray.scale.setScalar(mix(topBox.scale.x, servingScale, boxIn))
         tray.rotation.set(
           mix(-0.78, -0.53, boxIn),
           -0.11 * boxIn,
-          mix(0.06, -0.09, boxIn),
+          mix(stage.rotation.z + topBox.rotation.z, -0.09, boxIn),
         )
         tray.position.set(
           origin.x * (1 - boxIn),
