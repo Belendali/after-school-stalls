@@ -1,0 +1,19 @@
+{
+  "name": "school-gate",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node qa/check.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.66.0",
+    "prettier": "3.8.1",
+    "qrcode-terminal": "0.12.0"
+  }
+}

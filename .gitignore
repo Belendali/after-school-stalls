@@ -1,0 +1,13 @@
+node_modules/
+.DS_Store
+out/
+qa/dev.html
+qa/*.png
+qa/*.jpg
+*.log
+*.pcm
+.env
+.env.*
+手机预览.cjs
+手机试玩二维码.png
+
