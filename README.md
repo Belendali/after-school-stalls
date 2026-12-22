@@ -4,7 +4,7 @@
 
 放学了，今天先去哪一摊？
 
-跟着半透明的小光点试一试。光点停着时轻点，移动时跟着划。手指按下后提示会消失，停一会儿会再出现。
+操作时光点会隐去。捞起、装盘、提棒和趁热出锅等步骤会及时提示，其他时候停手 5 秒才会出现光点。光点停着时轻点，移动时跟着划。
 
 ![三摊试玩画面](preview.jpg)
 
@@ -27,4 +27,4 @@ npm run build
 
 `out/index.html` 与 `docs/index.html` 是同一份独立网页。GitHub Pages 从 `main` 分支的 `/docs` 目录发布。修改后请同步提交构建产物。需要局域网预览时运行 `node out/preview.cjs`，二维码会生成到 `out/`。
 
-安装 Chrome 后运行 node qa/check.mjs 做触摸测试，运行 node qa/guides.mjs 验证引导点的位置和触摸响应，运行 node qa/knife.mjs 检查刀和出料口、漏勺和金属框的间距，运行 node qa/pickup.mjs 检查捞起糍粑的过程，运行 node qa/foley.mjs 检查混音和静音。运行 node qa/cotton-detail.mjs 可查看糖丝、叠色和撒糖的阶段图，node qa/small.mjs 可检查窄屏手势。运行 node qa/production.mjs 可测试独立页面的叠酱、自动装杯、加汤和喝汤。再运行 node qa/gallery.mjs 检查成品导航并生成九宫格。
+安装 Chrome 后运行 node qa/check.mjs 做触摸测试，运行 node qa/guides.mjs 验证引导点的位置和触摸响应，运行 node qa/guide-timing.mjs 检查停手 5 秒后才显示的提示，运行 node qa/knife.mjs 检查刀和出料口、漏勺和金属框的间距，运行 node qa/pickup.mjs 检查捞起糍粑的过程，运行 node qa/foley.mjs 检查混音和静音。运行 node qa/cotton-detail.mjs 可查看糖丝、叠色和撒糖的阶段图，node qa/small.mjs 可检查窄屏手势。运行 node qa/production.mjs 可测试独立页面的叠酱、自动装杯、加汤和喝汤。再运行 node qa/gallery.mjs 检查成品导航并生成九宫格。

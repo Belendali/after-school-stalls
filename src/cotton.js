@@ -369,7 +369,9 @@ export function cotton({ g, hint, emit, reset }) {
       finish.tick(dt, t, phase >= 3 ? smooth((raised - 0.5) * 2) : 0, bites)
       if (!full && finish.full) guide()
     },
-    guides(mark) {
+    guides(mark, idle) {
+      // Show the gesture once. During winding, leave the sugar unobstructed.
+      if (!idle && !(phase === 1 && amount === 0) && phase !== 2) return
       if (phase === 0) mark(world(jars[2].a, 0, 30))
       else if (phase === 1 && pour === 1) {
         mark(world(g, 0, 24), 'wind')

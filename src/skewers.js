@@ -708,7 +708,11 @@ export function skewers({ g, hint, emit, reset }) {
         })
       })
     },
-    guides(mark) {
+    guides(mark, idle) {
+      // The golden cooking window closes before the idle timer expires.
+      const liftNow = phase === 1 && flash
+      const lastSip = phase === 3 && done === 5
+      if (!idle && !liftNow && !lastSip) return
       if (!phase) {
         const stick = sticks.find((_, i) => !dipped.has(i))
         if (stick) mark(world(stick.o, 0, 29), 'slide')

@@ -75,10 +75,14 @@ resize()
 // Overlay positions share the orthographic camera's world-to-CSS scale.
 // A cue is only requested by a stall while its matching action is available.
 const dots = [...stage.querySelectorAll('.cue')]
+const idleDelay = 5000
 let nextDot = 0,
-  quietUntil = 0
-function clearGuides(wait) {
-  quietUntil = performance.now() + wait
+  quietUntil = 0,
+  idleAt = 0
+function clearGuides(wait = 800) {
+  const now = performance.now()
+  quietUntil = now + wait
+  idleAt = now + idleDelay
   for (const dot of dots) dot.hidden = true
 }
 function mark({ x, y }, gesture) {
@@ -100,7 +104,8 @@ function mark({ x, y }, gesture) {
 }
 function drawGuides(now) {
   nextDot = 0
-  if (!active.size && now >= quietUntil) current.game.guides(mark)
+  if (!active.size && !swipe && now >= quietUntil)
+    current.game.guides(mark, now >= idleAt)
   for (let i = nextDot; i < dots.length; i++) dots[i].hidden = true
 }
 function showHint(s) {
@@ -248,15 +253,16 @@ function move(e, up = false, cancel = false) {
   p.age = (performance.now() - p.t0) / 1000
   if (p.dx || p.dy) current.game.move?.(p)
   if (up) {
-    clearGuides(800)
     active.delete(e.pointerId)
     current.game.up?.(p, cancel)
     current.hold = performance.now() + 800
   }
 }
+// The five seconds start on release, including taps on controls and swipes.
+for (const type of ['pointerdown', 'pointerup', 'pointercancel'])
+  window.addEventListener(type, () => clearGuides(), true)
 canvas.onpointerdown = (e) => {
   if (e.button > 0 || active.size) return
-  clearGuides(0)
   wake()
   canvas.setPointerCapture(e.pointerId)
   let q = pos(e),
@@ -311,6 +317,7 @@ for (const [id, d] of [
   }
 $('#reset').onclick = () => switchTo(index, 1, true)
 $('#sound').onclick = (e) => {
+  clearGuides()
   const off = mute()
   $('#sound').classList.toggle('muted', off)
   $('#sound').setAttribute('aria-label', off ? '开启声音' : '关闭声音')
@@ -325,6 +332,7 @@ window.onkeydown = (e) => {
   if (e.key.toLowerCase() === 'm') $('#sound').click()
 }
 document.addEventListener('visibilitychange', () => {
+  clearGuides()
   if (document.hidden) {
     stop()
     for (let p of active.values()) current.game.up?.(p, true)
