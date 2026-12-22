@@ -72,6 +72,37 @@ function resize() {
 }
 new ResizeObserver(resize).observe(stage)
 resize()
+// Overlay positions share the orthographic camera's world-to-CSS scale.
+// A cue is only requested by a stall while its matching action is available.
+const dots = [...stage.querySelectorAll('.cue')]
+let nextDot = 0,
+  quietUntil = 0
+function clearGuides(wait) {
+  quietUntil = performance.now() + wait
+  for (const dot of dots) dot.hidden = true
+}
+function mark({ x, y }, gesture) {
+  const dot = dots[nextDot++]
+  if (gesture && !reduce) {
+    const age = current.t
+    const cycle = Math.sin(age * 3.1)
+    if (gesture === 'sweep') x += cycle * 53
+    if (gesture === 'shake') x += cycle * 27
+    if (gesture === 'wind') {
+      x += Math.cos(age * 2.7) * 98
+      y += Math.sin(age * 2.7) * 54
+    }
+    if (gesture === 'lift') y += 54 * (0.5 - 0.5 * Math.cos(age * 3))
+    if (gesture === 'slide') y += cycle * 19
+  }
+  dot.style.transform = `translate3d(${(x * scale).toFixed(1)}px,${(-y * scale).toFixed(1)}px,0)`
+  dot.hidden = false
+}
+function drawGuides(now) {
+  nextDot = 0
+  if (!active.size && now >= quietUntil) current.game.guides(mark)
+  for (let i = nextDot; i < dots.length; i++) dots[i].hidden = true
+}
 function showHint(s) {
   if (s && current) {
     current.message = s
@@ -100,6 +131,7 @@ function switchTo(n, dir = 1, reset = false) {
   for (const p of active.values()) current?.game.up?.(p, true)
   active.clear()
   stop()
+  clearGuides(dir ? 370 : 200)
   clearTimeout(notice)
   notice = 0
   current?.shell.removeFromParent()
@@ -190,6 +222,7 @@ function step(now) {
     shake *= Math.exp(-10 * dt)
     a.dust.tick(dt)
     rend.render(scene, cam)
+    drawGuides(now)
   }
   requestAnimationFrame(step)
 }
@@ -215,6 +248,7 @@ function move(e, up = false, cancel = false) {
   p.age = (performance.now() - p.t0) / 1000
   if (p.dx || p.dy) current.game.move?.(p)
   if (up) {
+    clearGuides(800)
     active.delete(e.pointerId)
     current.game.up?.(p, cancel)
     current.hold = performance.now() + 800
@@ -222,6 +256,7 @@ function move(e, up = false, cancel = false) {
 }
 canvas.onpointerdown = (e) => {
   if (e.button > 0 || active.size) return
+  clearGuides(0)
   wake()
   canvas.setPointerCapture(e.pointerId)
   let q = pos(e),

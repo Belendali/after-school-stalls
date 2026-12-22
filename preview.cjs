@@ -12,7 +12,7 @@ const base = fs.existsSync(localBuild)
     : path.resolve(__dirname, '..'),
   page = fs.existsSync(localBuild)
     ? localBuild
-    : path.join(base, '校门口的小商贩.html'),
+    : path.join(base, '校门口见.html'),
   qrFile = path.join(base, '手机试玩二维码.png')
 const ip = Object.entries(os.networkInterfaces())
   .sort(([a], [b]) => (a === 'en0' ? -1 : b === 'en0' ? 1 : 0))

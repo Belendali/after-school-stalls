@@ -29,6 +29,7 @@ import {
 import { plaque, rod, smoke } from './shop.js'
 
 import { endMeal } from './audio.js'
+import { cupLiquid } from './liquid.js'
 
 const portion = 0.8
 const brothHeight = (level) => mix(-48, 40, level)
@@ -46,105 +47,37 @@ function stock(parent, r, n, texture) {
   scatter(
     soup,
     n,
-    new T.TorusGeometry(2.44, 0.77, 5, 11),
+    new T.TorusGeometry(2.48, 0.79, 6, 14),
     mat(0xffffff, 0.29),
     (o, i) => {
       const a = R() * TAU,
         rad = Math.sqrt(R()) * r * 0.95
       o.position.set(rad * Math.cos(a), ran(-0.18, 0.53), rad * Math.sin(a))
       o.rotation.set(1.58 + ran(-0.4, 0.4), ran(-0.21, 0.21), a)
-      o.scale.set(ran(0.64, 1.26), ran(0.91, 1.44), 1)
-      return [0x6e9e26, 0xb4ca51, 0xf9eb96, 0xc92104][i % 4]
+      o.scale.set(ran(0.5, 1.04), ran(0.96, 1.52), 0.9)
+      return [0x447813, 0x84a82b, 0xe0d558, 0x678e12][i % 4]
     },
   )
   scatter(
     soup,
-    n * 2,
+    n * 3,
     new T.IcosahedronGeometry(1, 1),
-    mat(0xffb429, 0.095, 0.08),
+    mat(0xffffff, 0.12, 0.035),
     (o, i) => {
       const a = R() * TAU,
         rad = Math.sqrt(R()) * r * 0.963
       o.position.set(rad * Math.cos(a), 0.24, rad * Math.sin(a))
-      const size = ran(0.49, 2.56)
+      const size = ran(0.52, 1.88)
+      o.rotation.y = a
+      if (i % 4 === 0) {
+        o.scale.set(size * 2.2, 0.64, size * 0.75)
+        return i % 8 ? 0x648512 : 0xa22e0b
+      }
       o.scale.set(size, 0.36, size)
-      return i % 3 ? 0xffed91 : 0xfe962a
+      return i % 3 ? 0xfba222 : 0xe15c0b
     },
   )
   return soup
-}
-
-// When the cup tips, the free surface meets the tapered liner at the front
-// and, once the bottom is exposed, ends in a straight chord on the floor.
-// The oil and chopped scallions follow the same surface as the broth.
-function tipStock(soup) {
-  const [surface, ...contents] = soup.children
-  const up = vec(0, 1, 0)
-  const bits = contents
-    .filter((o) => o.isInstancedMesh)
-    .map((o) => {
-      const m = new T.Matrix4()
-      const seeds = Array.from({ length: o.count }, (_, i) => {
-        o.getMatrixAt(i, m)
-        const b = new T.Object3D()
-        m.decompose(b.position, b.quaternion, b.scale)
-        b.position.applyAxisAngle(up, soup.rotation.y)
-        const z = b.position.z / 100
-        return { b, z, offset: b.position.x / (100 * Math.sqrt(1 - z * z)) }
-      })
-      return { o, seeds }
-    })
-  surface.geometry.dispose()
-  const grid = (surface.geometry = new T.PlaneGeometry(2, 2, 8, 54))
-  surface.frustumCulled = false
-  const { position, uv } = grid.attributes
-  const base = uv.array.slice()
-  soup.position.y = soup.rotation.y = 0
-  soup.scale.setScalar(1)
-  const tmp = new T.Object3D()
-  const axis = vec(1, 0, 0)
-  return (amount, tilt) => {
-    const floor = -49.5,
-      taper = 18 / 109
-    const rim = mix(brothHeight(portion), 54, tilt)
-    const front = 91.2 + taper * (rim + 50)
-    const slope =
-      (tilt * (rim - floor)) / (front - mix(91.2, -91.2, amount * 1.31))
-    const height = (z) => rim - slope * (front - z)
-    const radius = (z) => front - taper * slope * (front - z)
-    const width = (z) => Math.sqrt(Math.max(0, radius(z) ** 2 - z ** 2))
-    const back = Math.max(
-      -radius(0) / (1 + taper * slope),
-      front - (rim - floor) / Math.max(slope, 1e-6),
-    )
-    for (let i = 0; i < position.count; i++) {
-      const u = base[i * 2],
-        v = base[i * 2 + 1]
-      const z = mix(front, back, 0.5 - 0.5 * Math.cos(PI * v))
-      const x = width(z) * (2 * u - 1)
-      position.setXYZ(i, x, -z, height(z))
-      uv.setXY(i, 0.5 + x / 210, 0.5 - z / 210)
-    }
-    position.needsUpdate = uv.needsUpdate = true
-    grid.computeVertexNormals()
-    for (const { o, seeds } of bits) {
-      seeds.forEach(({ b, z, offset }, i) => {
-        const along = mix(back, front, 0.5 + z * 0.5)
-        tmp.position.set(
-          offset * width(along),
-          height(along) + b.position.y,
-          along,
-        )
-        tmp.quaternion
-          .setFromAxisAngle(axis, -Math.atan(slope))
-          .multiply(b.quaternion)
-        tmp.scale.copy(b.scale).multiplyScalar(smooth((amount - 0.008) / 0.19))
-        tmp.updateMatrix()
-        o.setMatrixAt(i, tmp.matrix)
-      })
-      o.instanceMatrix.needsUpdate = true
-    }
-  }
 }
 
 function stream(g) {
@@ -189,31 +122,30 @@ export function brothService(g, cup) {
     edge = mat(0xece5d9, 0.17, 0.87)
   const c = ctx(256),
     pool = c.createRadialGradient(106, 94, 7, 126, 126, 158)
-  pool.addColorStop(0, '#d06b1c')
-  pool.addColorStop(0.74, '#a13709')
+  pool.addColorStop(0, '#ce560b')
+  pool.addColorStop(0.74, '#a33302')
   pool.addColorStop(1, '#5f1804')
   stripe(c, 0, 0, 256, 256, pool)
-  for (let i = 0; i < 630; i++)
-    dot(
-      c,
-      R() * 256,
-      R() * 256,
-      ran(0.35, 3.18),
-      R() < 0.55 ? '#ffbf305b' : '#7114068e',
-    )
+  for (let i = 0; i < 630; i++) {
+    const x = R() * 256,
+      y = R() * 256,
+      r = 0.36 + 3.8 * R() ** 4
+    dot(c, x, y, r, R() < 0.75 ? '#ffa10d50' : '#91220089')
+    if (r < 1.4) continue
+    c.lineWidth = 0.65
+    c.strokeStyle = '#78240282'
+    c.beginPath()
+    c.arc(x, y, r, 0, TAU)
+    c.stroke()
+    c.strokeStyle = '#ffec98b0'
+    c.beginPath()
+    c.arc(x, y, 0.86 * r, -2.84, -1.32)
+    c.stroke()
+  }
   const map = tex(c),
-    inside = stock(cup, 100, 56, map)
+    inside = stock(cup, 100, 23, map)
   inside.visible = false
-  const ripple = ring(
-    inside,
-    1,
-    0.029,
-    mat(0xffca72, 0.18, 0.07, { transparent: true, opacity: 0.54 }),
-    42,
-    1.7,
-    22,
-  )
-  ripple.rotation.x = PI / 2
+  const animateLiquid = cupLiquid(inside)
   const scene = group(g),
     pot = group(scene)
   lathe(
@@ -284,7 +216,6 @@ export function brothService(g, cup) {
   let time = 0
   let step = 'available',
     level = 0,
-    tip,
     sipTime = 0,
     raise = 0
   function scoop() {
@@ -296,8 +227,7 @@ export function brothService(g, cup) {
   function drink() {
     if (step !== 'served') return
     step = 'drinking'
-    tip = tipStock(inside)
-    sipTime = -endMeal(true)
+    sipTime = -endMeal('sip')
     bump(6)
   }
   function pose(dt) {
@@ -319,7 +249,8 @@ export function brothService(g, cup) {
       sipTime += dt
       // A short sip, then the last swallow, followed by the exhale.
       const gulp =
-        0.73 * smooth(sipTime / 1.12) + 0.27 * smooth((sipTime - 1.16) / 0.36)
+        0.63 * smooth((sipTime - 0.06) / 0.89) +
+        0.37 * smooth((sipTime - 1.06) / 0.53)
       level = portion * (1 - gulp)
       raise =
         smooth((sipTime + 0.29) / 0.56) * (1 - smooth((sipTime - 1.54) / 0.77))
@@ -330,20 +261,18 @@ export function brothService(g, cup) {
       pan,
       level,
       raise,
-      swallow: Math.sin(PI * smooth((sipTime - 1.23) / 0.28)),
+      swallow:
+        0.84 * Math.sin(PI * smooth((sipTime - 0.65) / 0.39)) +
+        Math.sin(PI * smooth((sipTime - 1.23) / 0.33)),
     }
   }
   function tick(t, dock) {
-    inside.visible = level > 0
-    if (level && tip) tip(level / portion, smooth((sipTime + 0.29) / 0.59))
-    else if (level) {
-      inside.position.y = brothHeight(level) + Math.sin(t * 4) * 0.48
-      inside.scale.setScalar(0.921 + 0.148 * level)
-      inside.rotation.y = 0.14 * Math.sin(t * 0.85)
-      const wave = ((time - 2.18) * 2.68) % 1
-      ripple.visible = step === 'scooping' && level < portion
-      ripple.scale.setScalar(2 + wave * 41)
-      ripple.material.opacity = 0.67 * (1 - wave)
+    inside.visible = level > 0.0005
+    if (inside.visible) {
+      const tilt = step === 'drinking' ? smooth((sipTime + 0.29) / 0.61) : 0
+      const pouring =
+        smooth((time - 2.18) / 0.18) * (1 - smooth((time - 3.15) / 0.66))
+      animateLiquid(t, level / portion, tilt, sipTime, pouring, cup.position.y)
     }
     scene.visible = step === 'scooping' || (step === 'available' && dock > 0)
     if (!scene.visible) return
@@ -392,7 +321,7 @@ export function brothService(g, cup) {
     ladle.updateMatrix()
     lip.updateMatrix()
     l.setFromMatrixPosition(lip.matrix).applyMatrix4(ladle.matrix)
-    r.set(42, Math.max(inside.position.y, 1), 26).applyMatrix4(cup.matrix)
+    r.set(42, brothHeight(level), 26).applyMatrix4(cup.matrix)
     pour(l, r, t, f)
     droplets.visible = f > 0.17 && f < 1.16
     if (droplets.visible) {
@@ -416,6 +345,7 @@ export function brothService(g, cup) {
     tick,
     scoop,
     drink,
+    ladleCenter: () => vec(potX, potY + 14),
     onLadle(x, y) {
       return (
         step === 'available' &&

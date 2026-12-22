@@ -610,7 +610,7 @@ export function skewers({ g, hint, emit, reset }) {
           if (broth.step === 'empty') phase = 4
           else if (broth.step === 'available') {
             phase = 4
-            endMeal()
+            endMeal('skewerFinish')
           }
         }
         if (
@@ -707,6 +707,29 @@ export function skewers({ g, hint, emit, reset }) {
           }
         })
       })
+    },
+    guides(mark) {
+      if (!phase) {
+        const stick = sticks.find((_, i) => !dipped.has(i))
+        if (stick) mark(world(stick.o, 0, 29), 'slide')
+      } else if (phase === 1 && flash) {
+        mark(world(sticks[2].o, 0, -35))
+      } else if (phase === 2 && drain === 1) {
+        const stick = sticks.find((_, i) => !coated.has(i))
+        if (stick) mark(world(stick.o, 0, 25), 'slide')
+        if (!coated.size)
+          mark(world(pots[(selected + 1) % pots.length].pot, 0, 10))
+      } else if (phase === 3 && pack === 1 && broth.ready) {
+        const i = serve.picked
+        if (i >= 0) {
+          if (serve.ready) mark(world(sticks[i].foods[2 - eaten[i]].part))
+        } else if (done === 5) mark(serve.cupCenter())
+        else {
+          const next = eaten.findIndex((n) => n < 3)
+          mark(world(sticks[next].o, 0, -109))
+          if (broth.step === 'available') mark(broth.ladleCenter())
+        }
+      } else if (phase === 4) mark(serve.cupCenter())
     },
     get still() {
       return phase === 2 || phase === 3

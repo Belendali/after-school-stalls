@@ -27,10 +27,11 @@ try {
   })
   watch(p)
   await p.addInitScript(() => {
-    window.endings = 0
+    window.endings = []
     const start = AudioBufferSourceNode.prototype.start
     AudioBufferSourceNode.prototype.start = function (at, ...more) {
-      if (at > this.context.currentTime + 0.035) window.endings++
+      if (at > this.context.currentTime + 0.035)
+        window.endings.push(this.buffer.length)
       return start.call(this, at, ...more)
     }
   })
@@ -339,11 +340,9 @@ try {
   }
   await shot('empty')
   await check((v) => v.done === 5 && v.phase === 4, 'empty cup')
-  assert.equal(
-    await p.evaluate(() => window.endings),
-    3,
-    'one happy ending per stall',
-  )
+  const endings = await p.evaluate(() => window.endings)
+  assert.equal(endings.length, 3, 'one ending per stall')
+  assert.equal(new Set(endings).size, 3, 'three distinct recordings')
   await swipe(1)
   await check((v) => v.phase === 5, 'progress preserved')
   await p.locator('#reset').tap()

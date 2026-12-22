@@ -94,7 +94,7 @@ try {
     cue(4.22, 'bamboo', 0.42)
     cue(4.54, 'powder', 0.51)
     cue(4.89, 'chew', 0.91)
-    foley.endMeal()
+    foley.endMeal('mochiFinish')
     now = 7.57
     stop()
     cue(7.67, 'sugar', 0.79)
@@ -102,7 +102,8 @@ try {
     loop(8.53, 'motor', 0.58, 1.09)
     cue(9.23, 'snap', 0.47)
     loop(9.23, 'motor', 0)
-    cue(9.65, 'melt', 0.77)
+    cue(9.52, 'melt', 0.77)
+    foley.endMeal('sugarFinish')
     cue(10.77, 'oilDrop', 0.72, 1, 40, -0.36)
     loop(10.94, 'fryLoop', 0.59, 1, -0.38)
     cue(11.81, 'soupDrop', 0.72, 1, 40, 0.35)
@@ -119,13 +120,13 @@ try {
     cue(15.35, 'friedBite', 0.79)
     cue(16.55, 'brothBite', 1.15)
     now = 17.27
-    foley.endMeal(true)
+    foley.endMeal('sip')
     now = 20.45
     mute()
     const check = count
     cue(20.46, 'chew')
-    foley.endMeal()
-    foley.endMeal(true)
+    foley.endMeal('skewerFinish')
+    foley.endMeal('sip')
     loop(20.47, 'motor', 1)
     const out = await rendered.startRendering()
     const data = new Int16Array(out.length * 2)

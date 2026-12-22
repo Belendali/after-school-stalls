@@ -1040,10 +1040,22 @@ export function cart({ g, hint, emit, reset }) {
         meal.tick(dt, t, phase === 4)
         if (phase === 4 && meal.finished) {
           phase = 5
-          endMeal()
+          endMeal('mochiFinish')
           guide()
         }
       }
+    },
+    guides(mark) {
+      if (!phase) {
+        if (!moving && !pending) mark(world(blade, 0, 28))
+      } else if (phase === 1) {
+        mark(world(stage, 18, -44, 53), 'sweep')
+      } else if (phase === 2) {
+        if (!lifting) mark(world(sieve, 0, 0, 22))
+        else if (delay === 1) mark(world(sieve, 0, 0, 22), 'shake')
+      } else if (phase === 3 && !origin) mark(world(topBox))
+      else if (phase === 4) meal.guides(mark)
+      else if (phase === 5) mark(world(tray))
     },
     get still() {
       return phase <= 1 || !!origin

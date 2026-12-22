@@ -207,6 +207,11 @@ export function confetti(g, body) {
     })
   }
   return {
+    guideJar(mark) {
+      const choice =
+        jars.find((j) => !j.drops.length) ?? jars.find((j) => !filled(j))
+      if (choice?.jar.visible) mark(choice.jar.position)
+    },
     hit(p) {
       return jars.findIndex(
         ({ jar }, i) =>

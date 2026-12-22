@@ -539,6 +539,15 @@ export function mochiTray(g, tray, pieces, emit, guide) {
     up,
     before,
     tick,
+    guides(mark) {
+      if (bite || dipping || dip > 0.1 || threaded.some((q) => q.progress < 1))
+        return
+      if (picked) mark(world(picked.handle))
+      if (threaded.length < maxCount) {
+        const food = pieces.find(resting)
+        if (food) mark(world(food.a))
+      }
+    },
     get finished() {
       return eaten === pieces.length
     },

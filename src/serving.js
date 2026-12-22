@@ -255,7 +255,7 @@ export function service(g, sticks, emit) {
         (0.43 + 0.21 * (1 - level)) * raise +
         0.04 * swallow,
       0,
-      -0.014 + 0.015 * wobble - 0.082 * raise,
+      -0.014 + 0.015 * wobble - (0.082 + 0.055 * swallow) * raise,
     )
     cup.scale.setScalar(1.07 - 0.34 * focus - 0.15 * pan + 0.29 * raise)
     cup.updateMatrix()
@@ -351,6 +351,7 @@ export function service(g, sticks, emit) {
     pick,
     bite,
     drink,
+    cupCenter: () => cup.position,
     get picked() {
       return picked
     },

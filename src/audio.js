@@ -110,7 +110,8 @@ function play(name, gain, speed, pan, loop = false, delay = 0) {
 }
 const mouth = new Set(['chew', 'melt', 'brothBite', 'friedBite'])
 // Keep the tail on the same audio clock so mute/reset can cancel pending voices.
-export function endMeal(soup = false) {
+export function endMeal(clip) {
+  const soup = clip === 'sip'
   const lead = soup ? 0.29 : 0.07
   if (!ac || quiet || document.hidden) return lead
   const now = ac.currentTime
@@ -118,8 +119,14 @@ export function endMeal(soup = false) {
   for (const v of playing) {
     if (mouth.has(v.name)) delay = Math.max(delay, v.end - now + 0.074)
   }
-  if (soup) play('sip', 0.83, 1, 0, false, delay)
-  else play('satisfied', 0.78, 0.995 + Math.random() * 0.024, 0, false, delay)
+  play(
+    clip,
+    soup ? 0.83 : 0.78,
+    soup ? 1 : 0.995 + Math.random() * 0.024,
+    0,
+    false,
+    delay,
+  )
   return delay
 }
 export function fx(name, strength = 0.76, speed = 1, interval = 38, pan = 0) {

@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <title>校门口的小商贩 / After School</title>
+    <title>校门口见 / After School</title>
     <link
       rel="icon"
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23100f0e'/><text x='10' y='51' fill='gold' font-size='53'>5</text></svg>"
@@ -129,6 +129,51 @@
         width: 100%;
         height: 100%;
         outline: none;
+      }
+      .cue {
+        position: absolute;
+        pointer-events: none;
+        top: 50%;
+        left: 50%;
+        width: 22px;
+        height: 22px;
+        margin: -11px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(255, 254, 244, 0.83);
+        background: rgba(255, 247, 222, 0.15);
+        border-radius: 50%;
+        box-shadow: 0 1px 5px #260d0266, inset 0 0 3px #34140255;
+        will-change: transform;
+      }
+      .cue::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        background: #fffdf4;
+        border-radius: 50%;
+        box-shadow: 0 1px 4px #3f2106ba;
+      }
+      .cue::after {
+        content: '';
+        position: absolute;
+        inset: -1px;
+        border: 1.2px solid #fff6dc;
+        border-radius: 50%;
+        animation: cue-pulse 1.85s ease-out infinite;
+      }
+      .cue + .cue {
+        width: 18px;
+        height: 18px;
+        margin: -9px;
+        opacity: .75;
+      }
+      @keyframes cue-pulse {
+        from { transform: scale(0.92); opacity: .9; }
+        78%, to { transform: scale(1.85); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .cue::after { animation: none; opacity: 0; }
       }
       #msg {
         position: absolute;
@@ -324,7 +369,7 @@
   <body>
     <main>
       <header>
-        校门口的小商贩
+        校门口见
         <div lang="en">/ After School</div>
       </header>
       <aside>
@@ -356,6 +401,8 @@
       </aside>
       <div id="stage">
         <canvas aria-label="小吃摊"></canvas>
+        <span class="cue" aria-hidden="true" hidden></span>
+        <span class="cue" aria-hidden="true" hidden></span>
         <div id="msg" hidden></div>
       </div>
       <div id="hint" role="status"></div>

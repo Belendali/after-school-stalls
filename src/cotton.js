@@ -10,6 +10,7 @@ import {
   mix,
   smooth,
   dist,
+  world,
   group,
   mat,
   box,
@@ -284,7 +285,7 @@ export function cotton({ g, hint, emit, reset }) {
         fx('melt', 0.82, ran(0.89, 1.12))
         if (bites === 5) {
           phase = 4
-          endMeal()
+          endMeal('sugarFinish')
         }
         guide()
       } else if (phase === 4 && p.d < 15) reset()
@@ -367,6 +368,19 @@ export function cotton({ g, hint, emit, reset }) {
       const full = finish.full
       finish.tick(dt, t, phase >= 3 ? smooth((raised - 0.5) * 2) : 0, bites)
       if (!full && finish.full) guide()
+    },
+    guides(mark) {
+      if (phase === 0) mark(world(jars[2].a, 0, 30))
+      else if (phase === 1 && pour === 1) {
+        mark(world(g, 0, 24), 'wind')
+        if (amount > 0.25 && amount < 0.86 && layers.length === 1) {
+          mark(world(jars[(flavour + 2) % jars.length].a, 0, 30))
+        }
+      } else if (phase === 2) mark(world(stick, 0, -125), 'lift')
+      else if (phase === 3 && lift === 1 && !finish.busy) {
+        if (!bites) finish.guideJar(mark)
+        mark(world(sugar.body))
+      } else if (phase === 4) mark(world(stick, 0, -73))
     },
     get still() {
       return true
